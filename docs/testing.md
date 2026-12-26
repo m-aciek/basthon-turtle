@@ -49,10 +49,7 @@ the same checks on all tracked files without installing the Git hook, use
 `pre-commit run --all-files`. Hook versions are pinned in
 `.pre-commit-config.yaml`, and Ruff's rules are in `pyproject.toml`.
 
-Zizmor audits GitHub Actions and pre-commit configuration for security issues.
-Its default `unpinned-uses` rule requires full commit SHAs for external
-actions and pre-commit repositories. The hook runs offline by default and
-reports findings without rewriting references.
+Zizmor checks GitHub Actions and pre-commit configuration for security issues.
 
 ## Running locally
 
