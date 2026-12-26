@@ -7,7 +7,7 @@ or environments.
 
 | Job | Runtime | Scope |
 | --- | --- | --- |
-| Code quality | Python 3.12 | Pre-commit hooks, including Ruff linting and formatting, whitespace and configuration validation |
+| Code quality | Python 3.12 | Pre-commit hooks, including Ruff, whitespace and configuration validation, and zizmor |
 | Core | Python 3.11, 3.12, 3.14 | Base package, colors, SVG and rendering commands with fake transports, startup hooks, wheel/sdist contents, headless navigation and compatibility report tests |
 | Notebook / AnyWidget | Python 3.12, `[notebook]` | Notebook, SVG fallback and mocked Marimo behavior; real AnyWidget state, messages and IPython cell events |
 | Standalone / WebSocket | Python 3.12, `[standalone]` | Standalone unit tests; real HTTP serving, WebSocket command delivery and event callbacks |
@@ -48,6 +48,11 @@ automatically. Review and stage the changes before committing again. To run
 the same checks on all tracked files without installing the Git hook, use
 `pre-commit run --all-files`. Hook versions are pinned in
 `.pre-commit-config.yaml`, and Ruff's rules are in `pyproject.toml`.
+
+Zizmor audits GitHub Actions and pre-commit configuration for security issues.
+Its default `unpinned-uses` rule requires full commit SHAs for external
+actions and pre-commit repositories. The hook runs offline by default and
+reports findings without rewriting references.
 
 ## Running locally
 
