@@ -354,9 +354,9 @@ class NotebookBackendSelectionTests(unittest.TestCase):
                     mock.patch.object(
                         _notebook.importlib.util,
                         "find_spec",
-                        side_effect=lambda name: object()
-                        if name == "marimo" and host == "marimo"
-                        else None,
+                        side_effect=lambda name: (
+                            object() if name == "marimo" and host == "marimo" else None
+                        ),
                     ),
                     mock.patch.object(_pyodide, "create_session") as pyodide,
                     mock.patch.object(_standalone, "create_session") as standalone,

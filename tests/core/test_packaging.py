@@ -74,7 +74,9 @@ class PackagingTests(unittest.TestCase):
                             member,
                             source.extractfile(member) if member.isfile() else None,
                         )
-            with self.assertRaisesRegex(ValueError, "missing files.*basthon_turtle.pth"):
+            with self.assertRaisesRegex(
+                ValueError, "missing files.*basthon_turtle.pth"
+            ):
                 check_archive(broken, version)
 
     def test_sdist_includes_documentation_examples_and_test_dependencies(self):
@@ -84,9 +86,7 @@ class PackagingTests(unittest.TestCase):
             for path in (PROJECT_ROOT / directory).rglob("*"):
                 if path.is_file() and "__pycache__" not in path.parts:
                     with self.subTest(path=path):
-                        self.assertIn(
-                            path.relative_to(PROJECT_ROOT).as_posix(), names
-                        )
+                        self.assertIn(path.relative_to(PROJECT_ROOT).as_posix(), names)
         self.assertFalse(any("__pycache__" in name for name in names))
 
     def test_wheel_includes_runtime_files_and_startup_hooks(self):
@@ -102,14 +102,11 @@ class PackagingTests(unittest.TestCase):
         ):
             with self.subTest(filename=filename):
                 self.assertIn("basthon/turtle/" + filename, names)
-        for filename in (
-            "turtle.py", "basthon_turtle.pth", "basthon_turtle.start"
-        ):
+        for filename in ("turtle.py", "basthon_turtle.pth", "basthon_turtle.start"):
             with self.subTest(filename=filename):
                 self.assertTrue(
                     any(
-                        name == filename
-                        or name.endswith(".data/purelib/" + filename)
+                        name == filename or name.endswith(".data/purelib/" + filename)
                         for name in names
                     )
                 )

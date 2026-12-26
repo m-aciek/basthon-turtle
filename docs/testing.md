@@ -7,6 +7,7 @@ or environments.
 
 | Job | Runtime | Scope |
 | --- | --- | --- |
+| Code quality | Python 3.12 | Pre-commit hooks, including Ruff linting and formatting, whitespace and configuration validation |
 | Core | Python 3.11, 3.12, 3.14 | Base package, colors, SVG and rendering commands with fake transports, startup hooks, wheel/sdist contents, headless navigation and compatibility report tests |
 | Notebook / AnyWidget | Python 3.12, `[notebook]` | Notebook, SVG fallback and mocked Marimo behavior; real AnyWidget state, messages and IPython cell events |
 | Standalone / WebSocket | Python 3.12, `[standalone]` | Standalone unit tests; real HTTP serving, WebSocket command delivery and event callbacks |
@@ -29,6 +30,24 @@ rendering or JupyterLab panel placement. Pyodide uses a real browser and the
 versioned runtime URL configured in `examples/pyodide/worker.mjs`; it requires
 network access to download that runtime. Browser screenshots, diagnostics and
 Playwright traces are uploaded as `pyodide-browser-results`.
+
+## Code quality hooks
+
+The Code quality workflow runs the hooks on every push and pull request. Local
+installation is optional. From the repository root, install pre-commit and enable
+the Git hook in your development environment.
+
+```console
+python -m pip install 'pre-commit==4.3.0'
+pre-commit install
+pre-commit run --all-files
+```
+
+The Git hook checks staged files on each commit. Some hooks fix files
+automatically. Review and stage the changes before committing again. To run
+the same checks on all tracked files without installing the Git hook, use
+`pre-commit run --all-files`. Hook versions are pinned in
+`.pre-commit-config.yaml`, and Ruff's rules are in `pyproject.toml`.
 
 ## Running locally
 

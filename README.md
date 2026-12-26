@@ -64,7 +64,7 @@ from turtle import *
 
 forward(100)  # lazily opens a persistent local browser page
 left(90)
-forward(50)   # appends only this movement; earlier drawing is not replayed
+forward(50)  # appends only this movement; earlier drawing is not replayed
 ```
 
 See [the standalone mode documentation](docs/standalone.md) for behavior,

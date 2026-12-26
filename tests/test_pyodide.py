@@ -45,9 +45,7 @@ class PyodideSessionTests(unittest.TestCase):
         session.emit({"type": "move", "to": [10, -20]})
 
         self.assertTrue(session.started)
-        self.assertEqual(
-            transport.payloads, ['{"type":"move","to":[10,-20]}']
-        )
+        self.assertEqual(transport.payloads, ['{"type":"move","to":[10,-20]}'])
         self.assertIsInstance(transport.event_handler, FakeProxy)
 
     def test_browser_events_are_decoded_and_forwarded(self):
@@ -58,9 +56,7 @@ class PyodideSessionTests(unittest.TestCase):
         session.emit({"type": "focus"})
 
         transport.event_handler(
-            json.dumps(
-                {"type": "event", "event": "drag", "x": 12.5, "y": -4}
-            )
+            json.dumps({"type": "event", "event": "drag", "x": 12.5, "y": -4})
         )
 
         self.assertEqual(
@@ -165,9 +161,7 @@ class PyodideBrowserAssetsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_worker_registers_transport_before_runtime_install(self):
-        worker = (
-            PROJECT_ROOT / "examples" / "pyodide" / "worker.mjs"
-        ).read_text()
+        worker = (PROJECT_ROOT / "examples" / "pyodide" / "worker.mjs").read_text()
 
         register = worker.index(
             'registerJsModule("basthon_turtle_transport", transport)'
@@ -176,31 +170,21 @@ class PyodideBrowserAssetsTests(unittest.TestCase):
         install = worker.index("await installPackage(pyodide, packageSpec)")
         self.assertLess(register, checkout)
         self.assertLess(register, install)
-        self.assertIn(
-            'const SOURCE_ROOT = "/tmp/basthon-turtle-example"', worker
-        )
+        self.assertIn('const SOURCE_ROOT = "/tmp/basthon-turtle-example"', worker)
         for source in (PROJECT_ROOT / "basthon" / "turtle").glob("*.py"):
             self.assertIn(f'"{source.name}"', worker)
         self.assertIn('summary: "Could not initialize', worker)
-        page = (
-            PROJECT_ROOT / "examples" / "pyodide" / "index.html"
-        ).read_text()
-        self.assertIn(
-            'const initialization = {type: "initialize"};', page
-        )
+        page = (PROJECT_ROOT / "examples" / "pyodide" / "index.html").read_text()
+        self.assertIn('const initialization = {type: "initialize"};', page)
         self.assertIn('message.type === "status"', page)
         self.assertIn('"Initialization failed"', page)
-        self.assertIn(
-            'run.disabled = message.phase === "initialize";', page
-        )
+        self.assertIn('run.disabled = message.phase === "initialize";', page)
         self.assertIn("new URL", page)
         self.assertIn('self.postMessage({type: "command", payload})', worker)
         self.assertIn("pyodide.runPythonAsync(message.code)", worker)
 
     def test_example_connects_worker_to_parent_renderer(self):
-        page = (
-            PROJECT_ROOT / "examples" / "pyodide" / "index.html"
-        ).read_text()
+        page = (PROJECT_ROOT / "examples" / "pyodide" / "index.html").read_text()
 
         self.assertIn('new Worker(workerURL, {type: "module"})', page)
         self.assertIn("standalone.html?transport=parent", page)
