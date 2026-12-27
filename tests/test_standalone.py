@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import tomllib
 import unittest
 from pathlib import Path
@@ -10,6 +12,13 @@ PROJECT_ROOT = Path(__file__).parents[1]
 
 
 class StandaloneSessionTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required")
+    def test_browser_transport_reconnects_and_resumes(self):
+        subprocess.run(
+            ["node", str(PROJECT_ROOT / "tests" / "standalone_transport.cjs")],
+            check=True,
+        )
+
     def test_received_browser_events_are_dispatched(self):
         session = _standalone.StandaloneSession()
         handler = mock.Mock()
@@ -27,6 +36,7 @@ class StandaloneSessionTests(unittest.TestCase):
             None,
         ]
         session.set_event_handler(handler)
+        session._connection = connection
 
         session._receive_events(connection)
 
@@ -40,7 +50,7 @@ class StandaloneSessionTests(unittest.TestCase):
             }
         )
 
-    def test_commands_wait_for_connection_and_are_delivered_in_order(self):
+    def test_commands_are_numbered_and_retained_for_replay(self):
         session = _standalone.StandaloneSession()
         with mock.patch.object(session, "start"):
             session.emit({"type": "move", "to": [100, 0]})
@@ -48,17 +58,27 @@ class StandaloneSessionTests(unittest.TestCase):
             session.emit({"type": "move", "to": [100, -50]})
 
         self.assertEqual(session.pending_count, 3)
-        connection = mock.Mock()
-        session._drain_pending(connection)
-
         self.assertEqual(
+            [json.loads(payload) for payload in session._history],
             [
-                json.loads(call.args[0])["type"]
-                for call in connection.send.call_args_list
+                {
+                    "type": "command",
+                    "sequence": 1,
+                    "command": {"type": "move", "to": [100, 0]},
+                },
+                {
+                    "type": "command",
+                    "sequence": 2,
+                    "command": {"type": "rotate", "to": 90},
+                },
+                {
+                    "type": "command",
+                    "sequence": 3,
+                    "command": {"type": "move", "to": [100, -50]},
+                },
             ],
-            ["move", "rotate", "move"],
         )
-        self.assertEqual(session.pending_count, 0)
+        self.assertFalse(session.flush(timeout=0))
 
     def test_server_socket_is_bound_only_to_loopback(self):
         sock = _standalone.StandaloneSession._create_socket()
