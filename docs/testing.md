@@ -34,22 +34,17 @@ Playwright traces are uploaded as `pyodide-browser-results`.
 ## Code quality hooks
 
 The Code quality workflow runs the hooks on every push and pull request. Local
-installation is optional. From the repository root, install pre-commit and enable
+installation is optional. From the repository root, install prek and enable
 the Git hook in your development environment.
 
 ```console
-python -m pip install pre-commit
-pre-commit install
-pre-commit run --all-files
+python -m pip install prek
+prek install
+prek run --all-files
 ```
 
-The Git hook checks staged files on each commit. Some hooks fix files
-automatically. Review and stage the changes before committing again. To run
-the same checks on all tracked files without installing the Git hook, use
-`pre-commit run --all-files`. Hook versions are pinned in
-`.pre-commit-config.yaml`, and Ruff's rules are in `pyproject.toml`.
-
-Zizmor checks GitHub Actions and pre-commit configuration for security issues.
+Some hooks fix files automatically. Review and stage the changes before
+committing again.
 
 ## Running locally
 
