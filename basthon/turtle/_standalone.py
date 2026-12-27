@@ -16,7 +16,6 @@ import threading
 import time
 import traceback
 import webbrowser
-from collections import deque
 
 _HOST = "127.0.0.1"
 
@@ -42,7 +41,10 @@ class StandaloneSession:
     def __init__(self, browser_open=None):
         self._browser_open = browser_open or webbrowser.open
         self._condition = threading.Condition()
-        self._pending = deque()
+        # Retain commands for the lifetime of the session, including after send.
+        # A reloaded page can then rebuild its SVG from sequence zero.
+        self._history = []
+        self._sent_count = 0
         self._started = False
         self._closed = False
         self._connection = None
@@ -61,7 +63,7 @@ class StandaloneSession:
     @property
     def pending_count(self):
         with self._condition:
-            return len(self._pending)
+            return len(self._history) - self._sent_count
 
     @staticmethod
     def _create_socket():
@@ -107,9 +109,14 @@ class StandaloneSession:
     def emit(self, command):
         """Queue one JSON command; commands survive the connection race."""
         self.start()
-        payload = json.dumps(command, separators=(",", ":"))
         with self._condition:
-            self._pending.append(payload)
+            sequence = len(self._history) + 1
+            self._history.append(
+                json.dumps(
+                    {"type": "command", "sequence": sequence, "command": command},
+                    separators=(",", ":"),
+                )
+            )
             self._condition.notify_all()
 
     def set_event_handler(self, handler):
@@ -126,12 +133,12 @@ class StandaloneSession:
         deadline = time.monotonic() + timeout
         with self._condition:
             self._condition.notify_all()
-            while self._pending and not self._closed:
+            while len(self._history) > self._sent_count and not self._closed:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     break
                 self._condition.wait(remaining)
-            return not self._pending
+            return len(self._history) == self._sent_count
 
     def wait_for_disconnect(self):
         """Wait for the first browser client to connect and then disconnect."""
@@ -186,7 +193,22 @@ class StandaloneSession:
             return client_file.read()
 
     def _handle_connection(self, connection):
+        # The browser reports the last command it queued, or zero for a new page.
+        try:
+            raw_message = connection.recv(timeout=10)
+        except Exception:
+            return
+        try:
+            message = json.loads(raw_message)
+            sequence = message["sequence"]
+            if message.get("type") != "resume" or type(sequence) is not int:
+                return
+        except (ValueError, KeyError, TypeError):
+            return
+
         with self._condition:
+            if self._closed or not 0 <= sequence <= len(self._history):
+                return
             self._connection = connection
             self._connected_once = True
             self._condition.notify_all()
@@ -203,24 +225,24 @@ class StandaloneSession:
             while True:
                 with self._condition:
                     while (
-                        not self._pending
+                        sequence == len(self._history)
                         and not self._closed
                         and self._connection is connection
                     ):
                         self._condition.wait()
                     if self._closed or self._connection is not connection:
                         return
-                    payload = self._pending[0]
+                    payload = self._history[sequence]
 
                 try:
                     connection.send(payload)
                 except Exception:
-                    # Keep the unsent command for a reconnecting browser.
+                    # The next connection resumes from the browser's cursor.
                     return
 
                 with self._condition:
-                    if self._pending and self._pending[0] == payload:
-                        self._pending.popleft()
+                    sequence += 1
+                    self._sent_count = max(self._sent_count, sequence)
                     self._condition.notify_all()
         finally:
             with self._condition:
@@ -237,6 +259,9 @@ class StandaloneSession:
                     return
                 if message is None:
                     return
+                with self._condition:
+                    if self._connection is not connection:
+                        return
                 try:
                     event = json.loads(message)
                     if self._event_handler is not None:
@@ -248,17 +273,6 @@ class StandaloneSession:
                 if self._connection is connection:
                     self._connection = None
                 self._condition.notify_all()
-
-    def _drain_pending(self, connection):
-        """Send all currently queued messages (a non-blocking test seam)."""
-        while True:
-            with self._condition:
-                if not self._pending:
-                    return
-                payload = self._pending[0]
-            connection.send(payload)
-            with self._condition:
-                self._pending.popleft()
 
     def close(self):
         with self._condition:

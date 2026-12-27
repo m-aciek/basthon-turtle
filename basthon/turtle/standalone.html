@@ -26,6 +26,7 @@
     const queue = [];
     let consuming = false;
     let reconnectAttempts = 0;
+    let lastReceived = 0;
     let socket = null;
     let translate = [0, 0];
     let logicalWidth = 0;
@@ -358,12 +359,32 @@
     function connect() {
       const connection = new WebSocket(`ws://${window.location.host}/ws`);
       socket = connection;
-      connection.onopen = () => { reconnectAttempts = 0; };
-      connection.onmessage = event => enqueue(JSON.parse(event.data));
+      connection.onopen = () => {
+        reconnectAttempts = 0;
+        connection.send(JSON.stringify({type: "resume", sequence: lastReceived}));
+      };
+      connection.onmessage = event => {
+        if (socket !== connection) return;
+        const message = JSON.parse(event.data);
+        if (message.type !== "command" || !Number.isSafeInteger(message.sequence)) {
+          connection.close();
+          return;
+        }
+        if (message.sequence <= lastReceived) return;
+        if (message.sequence !== lastReceived + 1) {
+          connection.close();
+          return;
+        }
+        // The queue survives a reconnect in this page, including in-flight animation.
+        lastReceived = message.sequence;
+        enqueue(message.command);
+      };
       connection.onclose = () => {
-        if (socket === connection) socket = null;
+        if (socket !== connection) return;
+        socket = null;
         reconnectAttempts += 1;
-        if (reconnectAttempts <= 20) window.setTimeout(connect, 500);
+        const delay = Math.min(10000, 500 * 2 ** Math.min(reconnectAttempts - 1, 5));
+        window.setTimeout(connect, delay);
       };
     }
     if (parentTransport) {
