@@ -12,8 +12,15 @@ from email.parser import BytesParser
 from pathlib import Path
 
 RUNTIME_FILES = (
-    "__init__.py", "svg.py", "_startup.py", "_notebook.py", "_standalone.py",
-    "_pyodide.py", "notebook.css", "notebook.mjs", "standalone.html",
+    "__init__.py",
+    "svg.py",
+    "_startup.py",
+    "_notebook.py",
+    "_standalone.py",
+    "_pyodide.py",
+    "notebook.css",
+    "notebook.mjs",
+    "standalone.html",
 )
 STARTUP_FILES = ("turtle.py", "basthon_turtle.pth", "basthon_turtle.start")
 
@@ -30,8 +37,11 @@ def check_archive(path, version):
     stem = f"basthon_turtle-{version}"
     if path.suffix == ".whl":
         with zipfile.ZipFile(path) as archive:
-            files = {name: archive.read(name) for name in archive.namelist()
-                     if not name.endswith("/")}
+            files = {
+                name: archive.read(name)
+                for name in archive.namelist()
+                if not name.endswith("/")
+            }
         metadata = files[f"{stem}.dist-info/METADATA"]
         for name in STARTUP_FILES:
             relocated = f"{stem}.data/purelib/{name}"
@@ -40,15 +50,23 @@ def check_archive(path, version):
         required = set(STARTUP_FILES)
     else:
         with tarfile.open(path) as archive:
-            files = {member.name.removeprefix(stem + "/"):
-                     archive.extractfile(member).read()
-                     for member in archive.getmembers() if member.isfile()}
+            files = {
+                member.name.removeprefix(stem + "/"): archive.extractfile(member).read()
+                for member in archive.getmembers()
+                if member.isfile()
+            }
         metadata = files["PKG-INFO"]
         required = {"wheel-data/" + name for name in STARTUP_FILES}
-        required.update((
-            "pyproject.toml", "docs/pypi.rst", "README.md", "CHANGELOG.md",
-            "examples/pyodide/worker.mjs", "examples/pyodide/index.html",
-        ))
+        required.update(
+            (
+                "pyproject.toml",
+                "docs/pypi.rst",
+                "README.md",
+                "CHANGELOG.md",
+                "examples/pyodide/worker.mjs",
+                "examples/pyodide/index.html",
+            )
+        )
     required.update("basthon/turtle/" + name for name in RUNTIME_FILES)
     missing = required - files.keys()
     if missing:
@@ -65,7 +83,7 @@ def check_archive(path, version):
         raise ValueError(f"{path.name}: unexpected package metadata")
 
 
-SMOKE_TEST = r'''
+SMOKE_TEST = r"""
 import importlib
 from importlib.metadata import distribution
 from pathlib import Path
@@ -109,7 +127,7 @@ with mock.patch.object(screen, "_emit_live"):
     svg = ET.fromstring(screen.svg())
     assert svg.findall(".//{http://www.w3.org/2000/svg}line")
 print("Verified installed", sys.argv[1], "from", turtle.__file__)
-'''
+"""
 
 
 def check_install(path, version, python):
@@ -126,8 +144,16 @@ def check_install(path, version, python):
         run("uv", "venv", "--no-project", "--python", python, str(venv))
         executable = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         # A new environment for each archive; the sdist must build on its own.
-        run("uv", "pip", "install", "--python", str(executable), "--no-cache",
-            "--no-deps", str(path.resolve()))
+        run(
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            str(executable),
+            "--no-cache",
+            "--no-deps",
+            str(path.resolve()),
+        )
         run(str(executable), "-I", "-c", SMOKE_TEST, version)
 
 

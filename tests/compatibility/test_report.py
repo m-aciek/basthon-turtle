@@ -2,13 +2,13 @@ import contextlib
 import copy
 import io
 import json
-from pathlib import Path
 import sys
 import tempfile
 import types
 import unittest
-from unittest import mock
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from unittest import mock
 
 from basthon.turtle import _startup
 from tools import compatibility_report as report
@@ -147,7 +147,9 @@ class ReportTests(unittest.TestCase):
             raise error("different message")
 
         for error, status in ((TypeError, "compatible"), (ValueError, "incompatible")):
-            candidate = types.SimpleNamespace(Vec2D=lambda: raise_error(error))
+            candidate = types.SimpleNamespace(
+                Vec2D=lambda error=error: raise_error(error)
+            )
             self.assertEqual(
                 report.run_case(case, self.reference, candidate)["status"], status
             )

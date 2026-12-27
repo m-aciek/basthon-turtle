@@ -6,7 +6,6 @@ from unittest import mock
 
 from basthon.turtle import _standalone
 
-
 PROJECT_ROOT = Path(__file__).parents[1]
 
 
@@ -131,21 +130,17 @@ class StandaloneSessionTests(unittest.TestCase):
         path = PROJECT_ROOT / "basthon" / "turtle" / "standalone.html"
         client = path.read_text()
 
-        self.assertIn('drawing.appendChild(line)', client)
-        self.assertIn('drawing.appendChild(polygon)', client)
+        self.assertIn("drawing.appendChild(line)", client)
+        self.assertIn("drawing.appendChild(polygon)", client)
         self.assertIn("const queue = []", client)
-        self.assertIn(
-            'sendEvent({type: "event", event: "drag"', client
-        )
+        self.assertIn('sendEvent({type: "event", event: "drag"', client)
         self.assertIn('state.node.addEventListener("pointermove"', client)
         self.assertIn('node = element("rect"', client)
         self.assertIn('if (command.type === "turtle_shape")', client)
         self.assertIn(
             'screen.addEventListener("keydown", event => sendKeyEvent', client
         )
-        self.assertIn(
-            'screen.addEventListener("keyup", event => sendKeyEvent', client
-        )
+        self.assertIn('screen.addEventListener("keyup", event => sendKeyEvent', client)
         self.assertIn('message.type !== "command"', client)
         self.assertIn('{source: "basthon-turtle", type: "ready"}', client)
         self.assertIn('sendEvent({type: "event", event: "drag"', client)
@@ -166,7 +161,7 @@ class StandaloneSessionTests(unittest.TestCase):
         self.assertIn("(logicalWidth - viewportWidth) / 2", client)
         self.assertIn("(logicalHeight - viewportHeight) / 2", client)
         self.assertIn(
-            '`${x} ${y} ${viewportWidth} ${viewportHeight}`',
+            "`${x} ${y} ${viewportWidth} ${viewportHeight}`",
             client,
         )
 

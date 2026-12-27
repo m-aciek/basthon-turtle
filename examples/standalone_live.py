@@ -1,7 +1,6 @@
 from time import sleep
 from turtle import done, forward, left, right
 
-
 forward(100)
 sleep(1)
 

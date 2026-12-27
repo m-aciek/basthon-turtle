@@ -11,7 +11,6 @@ import importlib
 import json
 import sys
 
-
 _TRANSPORT_MODULE = "basthon_turtle_transport"
 
 

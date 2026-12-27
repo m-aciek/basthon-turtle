@@ -51,7 +51,9 @@ class PyodideBrowserTests(unittest.TestCase):
         if delayed:
             # Hold the renderer until Python has finished, so commands must
             # survive the iframe startup race before they can be displayed.
-            page.route("**/standalone.html?*", lambda route: held_requests.append(route))
+            page.route(
+                "**/standalone.html?*", lambda route: held_requests.append(route)
+            )
         try:
             page.goto(
                 f"http://127.0.0.1:{port}/examples/pyodide/",

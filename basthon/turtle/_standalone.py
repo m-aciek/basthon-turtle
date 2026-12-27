@@ -18,7 +18,6 @@ import traceback
 import webbrowser
 from collections import deque
 
-
 _HOST = "127.0.0.1"
 
 

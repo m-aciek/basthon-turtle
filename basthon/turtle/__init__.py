@@ -39,16 +39,14 @@
 # 3. This notice may not be removed or altered from any source distribution.
 
 
+import inspect
 import math
 import sys
 import warnings
-
 from copy import copy
 from uuid import uuid4
 
-from . import _notebook
-from . import _pyodide
-from . import _standalone
+from . import _notebook, _pyodide, _standalone
 from . import svg as SVG
 
 
@@ -130,13 +128,13 @@ def _colorstr(color, colormode=1.0):
         return color
     try:
         r, g, b = color
-    except (TypeError, ValueError):
-        raise TurtleGraphicsError("bad color arguments: %s" % str(color))
+    except (TypeError, ValueError) as error:
+        raise TurtleGraphicsError("bad color arguments: %s" % str(color)) from error
     if colormode == 1.0:
         try:
             r, g, b = [round(255.0 * component) for component in (r, g, b)]
-        except (TypeError, ValueError):
-            raise TurtleGraphicsError("bad color arguments: %s" % str(color))
+        except (TypeError, ValueError) as error:
+            raise TurtleGraphicsError("bad color arguments: %s" % str(color)) from error
     if not all(0 <= component <= 255 for component in (r, g, b)):
         raise TurtleGraphicsError("bad color sequence: %s" % str(color))
     return "#%02x%02x%02x" % (r, g, b)
@@ -297,7 +295,9 @@ class Screen(metaclass=Singleton):
         onoff = onoff.lower()
         if onoff == "on":
             if _notebook.uses_svg_renderer():
-                raise ValueError("The SVG notebook renderer does not support animation.")
+                raise ValueError(
+                    "The SVG notebook renderer does not support animation."
+                )
             self._animate = True
         elif onoff == "off":
             self._animate = False
@@ -316,9 +316,7 @@ class Screen(metaclass=Singleton):
         If file is a file descriptor, it should be open in text mode.
         """
         if self._old_svg_scene is None:
-            raise RuntimeError(
-                "No turtle scene ended! " "You should call 'done' first."
-            )
+            raise RuntimeError("No turtle scene ended! You should call 'done' first.")
         html = self.svg()
         if isinstance(file, str):
             with open(file, "w") as f:
@@ -365,10 +363,10 @@ class Screen(metaclass=Singleton):
                     self._warn_missing_extra("notebook", "Live notebook rendering")
                     return
                 self._standalone_session = _pyodide.create_session()
-            if (
-                self._standalone_session is None
-                and sys.platform not in {"emscripten", "wasi"}
-            ):
+            if self._standalone_session is None and sys.platform not in {
+                "emscripten",
+                "wasi",
+            }:
                 self._standalone_session = _standalone.create_session()
                 if self._standalone_session is None:
                     self._warn_missing_extra(
@@ -439,15 +437,11 @@ class Screen(metaclass=Singleton):
                 (None, event_name, event.get("key")), ()
             )
             if not callbacks and event_name == "keypress":
-                callbacks = self._live_event_handlers.get(
-                    (None, event_name, None), ()
-                )
+                callbacks = self._live_event_handlers.get((None, event_name, None), ())
             for callback in tuple(callbacks):
                 callback()
             return
-        callbacks = self._live_event_handlers.get(
-            (event.get("turtle"), event_name), ()
-        )
+        callbacks = self._live_event_handlers.get((event.get("turtle"), event_name), ())
         if not callbacks:
             return
         x = event["x"] / self.xscale
@@ -474,9 +468,7 @@ class Screen(metaclass=Singleton):
 
         self.frame_index += 1
         rendered_color = _browser_color(color)
-        rect = SVG.rect(
-            x=x, y=y, width=width, height=height, fill=rendered_color
-        )
+        rect = SVG.rect(x=x, y=y, width=width, height=height, fill=rendered_color)
         if self._animate:
             rect.setAttribute("style", "display: none;")
             an = SVG.animate(
@@ -582,7 +574,7 @@ class Screen(metaclass=Singleton):
         """
 
         outline = _browser_color(color[0])
-        fill = _browser_color(color[1])
+        _fill = _browser_color(color[1])
 
         x0, y0 = coordlist[0]
         x1, y1 = coordlist[1]
@@ -1235,13 +1227,15 @@ class TNavigator:
             steps = 1 + int(min(11 + abs(radius) / 6.0, 59.0) * frac)
         w = 1.0 * extent / steps
         w2 = 0.5 * w
-        l = 2.0 * radius * math.sin(w2 * math.pi / 180.0 * self._degreesPerAU)
+        chord_length = (
+            2.0 * radius * math.sin(w2 * math.pi / 180.0 * self._degreesPerAU)
+        )
         if radius < 0:
-            l, w, w2 = -l, -w, -w2
+            chord_length, w, w2 = -chord_length, -w, -w2
         self._rotate(w2)
-        for i in range(steps):
+        for _ in range(steps):
             self.speed(speed)
-            self.forward(l)
+            self.forward(chord_length)
             self.speed(0)
             self._rotate(w)
         self._rotate(-w2)
@@ -1351,8 +1345,8 @@ class TPen:
             tuple of two strings -> taken to be (pencolor, fillcolor)
         """
         if args:
-            l = len(args)
-            if l == 1:
+            argument_count = len(args)
+            if argument_count == 1:
                 if (
                     isinstance(args[0], tuple)
                     and len(args[0]) == 2
@@ -1362,9 +1356,9 @@ class TPen:
                     fillcolor = args[0][1]
                 else:
                     pencolor = fillcolor = args[0]
-            elif l == 2:
+            elif argument_count == 2:
                 pencolor, fillcolor = args
-            elif l == 3:
+            elif argument_count == 3:
                 pencolor = fillcolor = args
             else:
                 raise TurtleGraphicsError("bad color arguments: %s" % str(args))
@@ -1682,12 +1676,8 @@ class Turtle(TPen, TNavigator):
         if stretch_wid is stretch_len is outline is None:
             return (*self._stretchfactor, self._outlinewidth)
 
-        stretch_wid = (
-            self._stretchfactor[0] if stretch_wid is None else stretch_wid
-        )
-        stretch_len = (
-            self._stretchfactor[1] if stretch_len is None else stretch_len
-        )
+        stretch_wid = self._stretchfactor[0] if stretch_wid is None else stretch_wid
+        stretch_len = self._stretchfactor[1] if stretch_len is None else stretch_len
         outline = self._outlinewidth if outline is None else outline
         if stretch_wid <= 0 or stretch_len <= 0 or outline <= 0:
             raise TurtleGraphicsError("bad shape size")
@@ -1773,8 +1763,7 @@ class Turtle(TPen, TNavigator):
             else:
                 self.svg.setAttribute(
                     "transform",
-                    f"translate({_to[0]}, {_to[1]}) "
-                    f"rotate({self._old_heading}, 0, 0)",
+                    f"translate({_to[0]}, {_to[1]}) rotate({self._old_heading}, 0, 0)",
                 )
 
         if self._fillpath is not None:
@@ -1823,7 +1812,7 @@ class Turtle(TPen, TNavigator):
             else:
                 x, y = self.screen._convert_coordinates(*self._position)
                 self.svg.setAttribute(
-                    "transform", f"translate({x}, {y}) " f"rotate({new_heading}, 0, 0)"
+                    "transform", f"translate({x}, {y}) rotate({new_heading}, 0, 0)"
                 )
             self.screen._emit_live(
                 {
@@ -1871,9 +1860,7 @@ class Turtle(TPen, TNavigator):
         """Performs the writing for write()"""
         if color is None:
             color = self._pencolor
-        item = self.screen._write(
-            self, self._position, txt, align, font, color
-        )
+        item = self.screen._write(self, self._position, txt, align, font, color)
         self._drawing_items.append((self.screen.writing_canvas, item))
 
     def write(self, arg, align="left", font=("Arial", 8, "normal"), color=None):
@@ -1983,7 +1970,7 @@ class Turtle(TPen, TNavigator):
         else:
             _turtle.setAttribute(
                 "transform",
-                f"translate({x}, {y}) " f"rotate({self._old_heading}, 0, 0)",
+                f"translate({x}, {y}) rotate({self._old_heading}, 0, 0)",
             )
             _turtle.setAttribute("opacity", "1")
         return _turtle
@@ -2085,8 +2072,6 @@ def restart():
 
 # Creating functions based
 
-import inspect
-
 
 def getmethparlist(ob):
     """Get strings describing the arguments for the given object
@@ -2106,7 +2091,8 @@ def getmethparlist(ob):
     defaults = ob.__defaults__ or []
     defaults = ["=%r" % (value,) for value in defaults]
     defaults = [""] * (len(realArgs) - len(defaults)) + defaults
-    items1 = [arg + dflt for arg, dflt in zip(realArgs, defaults)]
+    # Keep zip compatible with Python versions before 3.10.
+    items1 = [arg + dflt for arg, dflt in zip(realArgs, defaults)]  # noqa: B905
     if varargs is not None:
         items1.append("*" + varargs)
         items2.append("*" + varargs)

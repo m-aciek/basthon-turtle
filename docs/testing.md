@@ -7,6 +7,7 @@ or environments.
 
 | Job | Runtime | Scope |
 | --- | --- | --- |
+| Code quality | Python 3.12 | Pre-commit hooks, including Ruff, whitespace and configuration validation, and zizmor |
 | Core | Python 3.11, 3.12, 3.14 | Base package, colors, SVG and rendering commands with fake transports, startup hooks, wheel/sdist contents, headless navigation and compatibility report tests |
 | Notebook / AnyWidget | Python 3.12, `[notebook]` | Notebook, SVG fallback and mocked Marimo behavior; real AnyWidget state, messages and IPython cell events |
 | Standalone / WebSocket | Python 3.12, `[standalone]` | Standalone unit tests; real HTTP serving, WebSocket command delivery and event callbacks |
@@ -29,6 +30,21 @@ rendering or JupyterLab panel placement. Pyodide uses a real browser and the
 versioned runtime URL configured in `examples/pyodide/worker.mjs`; it requires
 network access to download that runtime. Browser screenshots, diagnostics and
 Playwright traces are uploaded as `pyodide-browser-results`.
+
+## Code quality hooks
+
+The Code quality workflow runs the hooks on every push and pull request. Local
+installation is optional. From the repository root, install prek and enable
+the Git hook in your development environment.
+
+```console
+python -m pip install prek
+prek install
+prek run --all-files
+```
+
+Some hooks fix files automatically. Review and stage the changes before
+committing again.
 
 ## Running locally
 

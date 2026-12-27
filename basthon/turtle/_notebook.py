@@ -12,7 +12,6 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-
 _USE_SIDECAR = True
 _RENDERER = "widget"
 _WIDGET_CLASS = None

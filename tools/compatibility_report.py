@@ -7,14 +7,13 @@ import inspect
 import io
 import json
 import math
-from html import escape
-from pathlib import Path
 import platform
 import sys
 import sysconfig
+from html import escape
+from pathlib import Path
 
 from .compatibility_checks import cases, observe
-
 
 SCHEMA_VERSION = 1
 BASELINE = Path(__file__).resolve().parents[1] / "tests/compatibility/baseline.json"

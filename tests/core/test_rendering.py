@@ -9,7 +9,6 @@ from unittest import mock
 from basthon import turtle
 from basthon.turtle import _notebook, _pyodide, _standalone
 
-
 PEACE_COLORS = {
     "red3": "#cd0000",
     "orange": "#ffa500",
@@ -208,9 +207,7 @@ class LiveRenderingTests(unittest.TestCase):
             pen.right(6 * math.pi)
             self.assertEqual(session.commands, [])
             pen.showturtle()
-            visibility = next(
-                c for c in session.commands if c["type"] == "visibility"
-            )
+            visibility = next(c for c in session.commands if c["type"] == "visibility")
             self.assertAlmostEqual(visibility["angle"], 180)
             pen.forward(10)
             self.assertAlmostEqual(pen.xcor(), 0)
@@ -257,9 +254,7 @@ class LiveRenderingTests(unittest.TestCase):
             screen = turtle.Screen()
             screen.setworldcoordinates(-100, -100, 100, 100)
             pen = turtle.Turtle()
-            for units, args in (
-                ("degrees", ()), ("degrees", (400,)), ("radians", ())
-            ):
+            for units, args in (("degrees", ()), ("degrees", (400,)), ("radians", ())):
                 with self.subTest(units=units, args=args):
                     getattr(pen, units)(*args)
                     self.assertEqual(pen.heading(), 0)
@@ -268,8 +263,7 @@ class LiveRenderingTests(unittest.TestCase):
                     self.assertAlmostEqual(pen.xcor(), 10)
                     self.assertAlmostEqual(pen.ycor(), 0)
                     rotation = next(
-                        c for c in reversed(session.commands)
-                        if c["type"] == "rotate"
+                        c for c in reversed(session.commands) if c["type"] == "rotate"
                     )
                     self.assertAlmostEqual(rotation["to"], -90)
                     root = ET.fromstring(str(pen.svg))
@@ -393,7 +387,7 @@ class LiveRenderingTests(unittest.TestCase):
     def test_done_is_not_the_start_trigger_and_only_flushes_existing_session(self):
         session = FakeSession()
         with mock.patch.object(_standalone, "create_session", return_value=session):
-            pen = turtle.Turtle()
+            turtle.Turtle()
             self.assertTrue(session.commands)
             turtle.done()
 
@@ -443,29 +437,19 @@ class LiveRenderingTests(unittest.TestCase):
             ],
         )
 
-        session.event_handler(
-            {"type": "event", "event": "keypress", "key": "Up"}
-        )
+        session.event_handler({"type": "event", "event": "keypress", "key": "Up"})
         up.assert_called_once_with()
         any_key.assert_not_called()
-        session.event_handler(
-            {"type": "event", "event": "keypress", "key": "x"}
-        )
+        session.event_handler({"type": "event", "event": "keypress", "key": "x"})
         any_key.assert_called_once_with()
-        session.event_handler(
-            {"type": "event", "event": "keyrelease", "key": "space"}
-        )
-        session.event_handler(
-            {"type": "event", "event": "keyrelease", "key": "Escape"}
-        )
+        session.event_handler({"type": "event", "event": "keyrelease", "key": "space"})
+        session.event_handler({"type": "event", "event": "keyrelease", "key": "Escape"})
         space.assert_called_once_with()
         escape.assert_called_once_with()
 
         screen.onkey(None, "space")
         self.assertFalse(session.commands[-1]["enabled"])
-        session.event_handler(
-            {"type": "event", "event": "keyrelease", "key": "space"}
-        )
+        session.event_handler({"type": "event", "event": "keyrelease", "key": "space"})
         space.assert_called_once_with()
 
     def test_drag_events_use_turtle_coordinates_and_shape_size(self):
@@ -527,8 +511,7 @@ class LiveRenderingTests(unittest.TestCase):
         shape_commands = [
             command
             for command in session.commands
-            if command["type"] == "turtle_shape"
-            and command["turtle"] == block._live_id
+            if command["type"] == "turtle_shape" and command["turtle"] == block._live_id
         ]
         self.assertEqual(
             shape_commands,
@@ -568,9 +551,7 @@ class LiveRenderingTests(unittest.TestCase):
             sorting_animate.init_shelf()
             sorting_animate.enable_keys()
             turtle.listen()
-            session.event_handler(
-                {"type": "event", "event": "keyrelease", "key": "i"}
-            )
+            session.event_handler({"type": "event", "event": "keyrelease", "key": "i"})
 
         self.assertEqual(
             [block.size for block in sorting_animate.s], list(range(1, 11))
