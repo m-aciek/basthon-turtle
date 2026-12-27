@@ -9,7 +9,6 @@ from unittest import mock
 from basthon import turtle
 from basthon.turtle import _notebook, _pyodide, _standalone
 
-
 PROJECT_ROOT = Path(__file__).parents[1]
 
 

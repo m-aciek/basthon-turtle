@@ -83,7 +83,7 @@ class NavigationTests(unittest.TestCase):
                     nav.forward(10)
                     self.assertEqual(nav.heading(), 0)
                     expected = (0, 10) if mode == "logo" else (10, 0)
-                    for actual, coordinate in zip(nav.pos(), expected):
+                    for actual, coordinate in zip(nav.pos(), expected, strict=True):
                         self.assertAlmostEqual(actual, coordinate)
 
     def test_invalid_mode_uses_configured_mode(self):

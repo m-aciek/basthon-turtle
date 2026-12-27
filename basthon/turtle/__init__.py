@@ -43,13 +43,10 @@ import inspect
 import math
 import sys
 import warnings
-
 from copy import copy
 from uuid import uuid4
 
-from . import _notebook
-from . import _pyodide
-from . import _standalone
+from . import _notebook, _pyodide, _standalone
 from . import svg as SVG
 
 
@@ -131,13 +128,13 @@ def _colorstr(color, colormode=1.0):
         return color
     try:
         r, g, b = color
-    except (TypeError, ValueError):
-        raise TurtleGraphicsError("bad color arguments: %s" % str(color))
+    except (TypeError, ValueError) as error:
+        raise TurtleGraphicsError("bad color arguments: %s" % str(color)) from error
     if colormode == 1.0:
         try:
             r, g, b = [round(255.0 * component) for component in (r, g, b)]
-        except (TypeError, ValueError):
-            raise TurtleGraphicsError("bad color arguments: %s" % str(color))
+        except (TypeError, ValueError) as error:
+            raise TurtleGraphicsError("bad color arguments: %s" % str(color)) from error
     if not all(0 <= component <= 255 for component in (r, g, b)):
         raise TurtleGraphicsError("bad color sequence: %s" % str(color))
     return "#%02x%02x%02x" % (r, g, b)
@@ -1236,7 +1233,7 @@ class TNavigator:
         if radius < 0:
             chord_length, w, w2 = -chord_length, -w, -w2
         self._rotate(w2)
-        for i in range(steps):
+        for _ in range(steps):
             self.speed(speed)
             self.forward(chord_length)
             self.speed(0)
@@ -2094,7 +2091,8 @@ def getmethparlist(ob):
     defaults = ob.__defaults__ or []
     defaults = ["=%r" % (value,) for value in defaults]
     defaults = [""] * (len(realArgs) - len(defaults)) + defaults
-    items1 = [arg + dflt for arg, dflt in zip(realArgs, defaults)]
+    # Keep zip compatible with Python versions before 3.10.
+    items1 = [arg + dflt for arg, dflt in zip(realArgs, defaults)]  # noqa: B905
     if varargs is not None:
         items1.append("*" + varargs)
         items2.append("*" + varargs)

@@ -44,7 +44,11 @@ def pen_sequence(operations):
                 # pen() may mutate its input dictionary; each implementation
                 # must receive its own inputs, including on repeated runs.
                 args, kwargs = deepcopy((arguments, keywords))
-                result = observe(lambda: getattr(pen, name)(*args, **kwargs))
+                result = observe(
+                    lambda name=name, args=args, kwargs=kwargs: getattr(pen, name)(
+                        *args, **kwargs
+                    )
+                )
                 observations.append(
                     deepcopy(
                         {

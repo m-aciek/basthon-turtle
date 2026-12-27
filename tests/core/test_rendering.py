@@ -9,7 +9,6 @@ from unittest import mock
 from basthon import turtle
 from basthon.turtle import _notebook, _pyodide, _standalone
 
-
 PEACE_COLORS = {
     "red3": "#cd0000",
     "orange": "#ffa500",

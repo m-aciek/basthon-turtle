@@ -354,7 +354,7 @@ class NotebookBackendSelectionTests(unittest.TestCase):
                     mock.patch.object(
                         _notebook.importlib.util,
                         "find_spec",
-                        side_effect=lambda name: (
+                        side_effect=lambda name, host=host: (
                             object() if name == "marimo" and host == "marimo" else None
                         ),
                     ),

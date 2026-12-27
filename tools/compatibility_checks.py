@@ -44,7 +44,9 @@ def navigation(operations, mode="standard"):
         observations = []
         for name, *args in operations:
             result = observe(
-                lambda: getattr(nav, name)(*(argument(arg) for arg in args))
+                lambda name=name, args=args: getattr(nav, name)(
+                    *(argument(arg) for arg in args)
+                )
             )
             observations.append(
                 {
