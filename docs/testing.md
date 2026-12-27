@@ -38,7 +38,7 @@ installation is optional. From the repository root, install pre-commit and enabl
 the Git hook in your development environment.
 
 ```console
-python -m pip install 'pre-commit==4.3.0'
+python -m pip install pre-commit
 pre-commit install
 pre-commit run --all-files
 ```
